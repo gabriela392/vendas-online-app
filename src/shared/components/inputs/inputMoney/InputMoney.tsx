@@ -10,9 +10,15 @@ interface InputMoneyProps extends InputProps {
 
 const DECIMAL_SIZE = 2;
 
-const formatValue = (value: number) => value.toFixed(DECIMAL_SIZE).replace('.', ',');
+const formatValue = (value: number) =>
+  value.toFixed(DECIMAL_SIZE).replace('.', ',');
 
-const InputMoney = ({ value, onChange, addonBefore = 'R$', ...props }: InputMoneyProps) => {
+const InputMoney = ({
+  value,
+  onChange,
+  addonBefore = 'R$',
+  ...props
+}: InputMoneyProps) => {
   const currentValue = Number.isFinite(value) ? formatValue(value) : '0,00';
 
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,7 +40,7 @@ const InputMoney = ({ value, onChange, addonBefore = 'R$', ...props }: InputMone
   return (
     <Input
       {...props}
-      addonBefore={addonBefore}
+      prefix={addonBefore}
       value={currentValue}
       onChange={handleOnChange}
       style={{ width: '100%', ...props.style }}

@@ -1,20 +1,23 @@
-import { Input, Select, Button } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+
+import Button from '../../../shared/components/buttons/button/Button';
 import InputMoney from '../../../shared/components/inputs/inputMoney/InputMoney';
-import {
-  DisplayFlexJustifyCenter,
-  DisplayFlex,
-  DisplayFlexJustifyRight,
-} from '../../../shared/components/styles/display.style';
+import Screen from '../../../shared/components/screen/Screen';
+import { LimitedContainer } from '../../../shared/components/styles/limited.styled';
 import type { CategoryType } from '../../../shared/types/CategoryType';
 import { useCategory } from '../../category/hooks/useCategory';
-import { LimitedContainer } from '../../login/styles/loginScreen.styles';
 import { ProductInsertTestIdEnum } from '../enum/ProductInsertTestIdEnum';
 import { useInsertProduct } from '../hooks/useInsertProduct';
 import { ProductRoutesEnum } from '../productRoutes';
-import Screen from '../../../shared/components/screen/Screen';
+import {
+  DisplayFlex,
+  DisplayFlexJustifyCenter,
+  DisplayFlexJustifyRight,
+} from '../../../shared/components/styles/display.style';
+import { Input, Select } from 'antd';
 
 const ProductInsert = () => {
+  const { productId } = useParams<{ productId: string }>();
   const {
     product,
     loading,
@@ -22,7 +25,7 @@ const ProductInsert = () => {
     onChangeInput,
     handleInsertProduct,
     handleChangeSelect,
-  } = useInsertProduct();
+  } = useInsertProduct(productId);
   const { categories } = useCategory();
   const navigate = useNavigate();
 
@@ -48,7 +51,7 @@ const ProductInsert = () => {
       <DisplayFlexJustifyCenter
         data-testid={ProductInsertTestIdEnum.PRODUCT_INSERT_CONTAINER}
       >
-        <LimitedContainer style={{ width: 400 }}>
+        <LimitedContainer width={400}>
           <Input
             data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_NAME}
             onChange={(event) => onChangeInput(event, 'name')}
@@ -75,8 +78,12 @@ const ProductInsert = () => {
           />
           <Select
             data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_SELECT}
-            title="Categoria"
-            style={{ margin: '0px 0px 16px 0px' }}
+            aria-label="Categoria"
+            placeholder="Selecione uma categoria"
+            showSearch
+            optionFilterProp="label"
+            value={product.categoryId ? String(product.categoryId) : undefined}
+            style={{ width: '100%', marginBottom: 16 }}
             onChange={handleChangeSelect}
             options={categories.map((category: CategoryType) => ({
               value: `${category.id}`,
@@ -85,7 +92,7 @@ const ProductInsert = () => {
           />
           <DisplayFlex>
             <InputMoney
-              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_IMAGE}
+              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_WEIGHT}
               addonBefore="Kg"
               onChange={(event) => onChangeInput(event, 'weight', true)}
               value={product.weight}
@@ -94,7 +101,7 @@ const ProductInsert = () => {
               placeholder="Peso"
             />
             <InputMoney
-              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_IMAGE}
+              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_LENGTH}
               addonBefore="cm"
               onChange={(event) => onChangeInput(event, 'length', true)}
               value={product.length}
@@ -105,7 +112,7 @@ const ProductInsert = () => {
           </DisplayFlex>
           <DisplayFlex>
             <InputMoney
-              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_IMAGE}
+              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_HEIGHT}
               onChange={(event) => onChangeInput(event, 'height', true)}
               value={product.height}
               addonBefore="cm"
@@ -114,7 +121,7 @@ const ProductInsert = () => {
               placeholder="Altura"
             />
             <InputMoney
-              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_IMAGE}
+              data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_WIDTH}
               onChange={(event) => onChangeInput(event, 'width', true)}
               value={product.width}
               addonBefore="cm"
@@ -124,7 +131,7 @@ const ProductInsert = () => {
             />
           </DisplayFlex>
           <InputMoney
-            data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_IMAGE}
+            data-testid={ProductInsertTestIdEnum.PRODUCT_INPUT_DIAMETER}
             onChange={(event) => onChangeInput(event, 'diameter', true)}
             value={product.diameter}
             addonBefore="cm"
@@ -133,7 +140,7 @@ const ProductInsert = () => {
             placeholder="Diâmetro"
           />
           <DisplayFlexJustifyRight>
-            <LimitedContainer style={{ width: 120, margin: '0px 8px' }}>
+            <LimitedContainer margin="0px 8px" width={120}>
               <Button
                 data-testid={ProductInsertTestIdEnum.PRODUCT_BUTTON_CANCEL}
                 danger
@@ -142,7 +149,7 @@ const ProductInsert = () => {
                 Cancelar
               </Button>
             </LimitedContainer>
-            <LimitedContainer style={{ width: 120 }}>
+            <LimitedContainer width={120}>
               <Button
                 data-testid={ProductInsertTestIdEnum.PRODUCT_BUTTON_INSERT}
                 loading={loading}
@@ -150,7 +157,7 @@ const ProductInsert = () => {
                 onClick={handleInsertProduct}
                 type="primary"
               >
-                Inserir produto
+                {productId ? 'Salvar alterações' : 'Inserir produto'}
               </Button>
             </LimitedContainer>
           </DisplayFlexJustifyRight>

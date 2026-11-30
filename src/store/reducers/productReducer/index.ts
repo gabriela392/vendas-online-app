@@ -3,10 +3,12 @@ import type { ProductType } from '../../../shared/types/ProductType';
 
 interface ProductState {
   products: ProductType[];
+  product?: ProductType;
 }
 
 const initialState: ProductState = {
   products: [],
+  product: undefined,
 };
 
 export const counterSlice = createSlice({
@@ -16,9 +18,15 @@ export const counterSlice = createSlice({
     setProductsAction: (state, action: PayloadAction<ProductType[]>) => {
       state.products = action.payload;
     },
+    setProductAction: (
+      state,
+      action: PayloadAction<ProductType | undefined>,
+    ) => {
+      state.product = action.payload;
+    },
   },
 });
 
-export const { setProductsAction } = counterSlice.actions;
+export const { setProductsAction, setProductAction } = counterSlice.actions;
 
 export default counterSlice.reducer;

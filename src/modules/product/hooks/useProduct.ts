@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+import { URL_PRODUCT, URL_PRODUCT_ID } from '../../../shared/constants/urls';
 import { MethodsEnum } from '../../../shared/enums/methods.enum';
 import { useRequests } from '../../../shared/hooks/useRequests';
-import { useProductReducer } from '../../../store/reducers/productReducer/useProductReducer';
-import { URL_PRODUCT, URL_PRODUCT_ID } from '../../../shared/constants/urls';
 import type { ProductType } from '../../../shared/types/ProductType';
+import { useProductReducer } from '../../../store/reducers/productReducer/useProductReducer';
 import { ProductRoutesEnum } from '../productRoutes';
 
 export const useProduct = () => {
@@ -38,10 +39,20 @@ export const useProduct = () => {
     [request, setProducts],
   );
 
+  const handleEditProduct = useCallback(
+    (productId: number) => {
+      navigate(
+        ProductRoutesEnum.PRODUCT_EDIT.replace(':productId', `${productId}`),
+      );
+    },
+    [navigate],
+  );
+
   return {
     productsFiltered,
     handleOnClickInsert,
     onSearch,
     handleDeleteProduct,
+    handleEditProduct,
   };
 };

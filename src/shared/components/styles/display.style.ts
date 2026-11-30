@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 interface DisplayFlexProps {
-  margin?: string;
+  $margin?: string;
 }
 
 export const DisplayFlex = styled.div`
@@ -20,5 +20,5 @@ export const DisplayFlexJustifyCenter = styled(DisplayFlex)`
 export const DisplayFlexJustifyBetween = styled(DisplayFlex)<DisplayFlexProps>`
   display: flex;
   justify-content: space-between;
-  ${(props) => (props.margin ? `margin: ${props.margin}` : '')};
+  ${(props) => (props.$margin ? `margin: ${props.$margin}` : '')};
 `;

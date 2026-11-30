@@ -1,23 +1,32 @@
 import { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 
-import { useAppSelector } from '../../hooks';
-import { setProductsAction } from '.';
 import type { ProductType } from '../../../shared/types/ProductType';
+import { useAppSelector } from '../../hooks';
+import { setProductAction, setProductsAction } from '.';
 
 export const useProductReducer = () => {
   const dispatch = useDispatch();
-  const { products } = useAppSelector((state) => state.productReducer);
+  const { products, product } = useAppSelector((state) => state.productReducer);
 
   const setProducts = useCallback(
-    (products: ProductType[]) => {
-      dispatch(setProductsAction(products));
+    (currentProducts: ProductType[]) => {
+      dispatch(setProductsAction(currentProducts));
+    },
+    [dispatch],
+  );
+
+  const setProduct = useCallback(
+    (currentProduct?: ProductType) => {
+      dispatch(setProductAction(currentProduct));
     },
     [dispatch],
   );
 
   return {
+    product,
     products,
     setProducts,
+    setProduct,
   };
 };

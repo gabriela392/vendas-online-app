@@ -1,7 +1,7 @@
 import type { OrderProductType } from '../../../store/types/OrderType';
 import type { ColumnsType } from 'antd/es/table';
 import { convertNumberToMoney } from '../../../shared/functions/connection/money';
-import Table from 'antd/es/table';
+import Table from '../../../shared/components/table/Table';
 
 const columns: ColumnsType<OrderProductType> = [
   {

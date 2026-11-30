@@ -74,6 +74,7 @@ describe('Auth functions', () => {
     beforeEach(() => {
       mockGetItemStorage.mockReturnValue(MOCK_TOKEN);
       mockConnectionAPIGet.mockResolvedValue({ name: 'name' });
+      setAuthorizationToken(MOCK_TOKEN);
     });
 
     it('should call redirect in token empty', () => {
@@ -102,6 +103,13 @@ describe('Auth functions', () => {
       const returnVerify = await verifyLoggedIn();
 
       expect(returnVerify).toBeNull();
+    });
+
+    it('should reuse the session verification for the same token', async () => {
+      await verifyLoggedIn();
+      await verifyLoggedIn();
+
+      expect(mockConnectionAPIGet).toHaveBeenCalledTimes(1);
     });
   });
 });

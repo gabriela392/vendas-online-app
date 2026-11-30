@@ -16,6 +16,9 @@ jest.mock('react-router-dom', () => ({
 }));
 
 jest.mock('../../../store/reducers/globalReducer/useGlobalReducer', () => ({
+  useUser: () => ({
+    setUser: jest.fn(),
+  }),
   useAppNotification: () => ({
     setNotification: mockSetNotification,
   }),
@@ -34,6 +37,11 @@ describe('Test useInsertProduct', () => {
       name: '',
       price: 0,
       image: '',
+      weight: 0,
+      length: 0,
+      height: 0,
+      width: 0,
+      diameter: 0,
     });
   });
 

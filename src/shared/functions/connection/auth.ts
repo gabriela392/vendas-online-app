@@ -11,13 +11,18 @@ import {
 import { LoginRoutesEnum } from '../../../modules/login/routes';
 import type { UserTokenType } from '../../../modules/login/types/UserToken';
 
-export const unsetAuthorizationToken = () =>
-  removeItemStorage(AUTHORIZATION_KEY);
+let validatedToken: string | undefined;
 
 export const setAuthorizationToken = (token?: string) => {
+  validatedToken = undefined;
   if (token) {
     setItemStorage(AUTHORIZATION_KEY, token);
   }
+};
+
+export const unsetAuthorizationToken = () => {
+  validatedToken = undefined;
+  removeItemStorage(AUTHORIZATION_KEY);
 };
 
 export const getAuthorizationToken = () => getItemStorage(AUTHORIZATION_KEY);
@@ -39,11 +44,17 @@ export const verifyLoggedIn = async () => {
     return redirect(LoginRoutesEnum.LOGIN);
   }
 
+  if (token === validatedToken) {
+    return null;
+  }
+
   return await connectionAPIGet<UserType>(URL_USER)
     .then((user) => {
       if (!user) {
+        unsetAuthorizationToken();
         return redirect(LoginRoutesEnum.LOGIN);
       }
+      validatedToken = token;
       return null;
     })
     .catch(() => {

@@ -79,7 +79,7 @@ const User = () => {
         </DisplayFlexJustifyCenter>
       ) : (
         <>
-          <DisplayFlexJustifyBetween margin="0px 0px 16px 0px">
+          <DisplayFlexJustifyBetween $margin="0px 0px 16px 0px">
             <LimitedContainer style={{ width: 240 }}>
               <Search
                 placeholder="Buscar usuário"
