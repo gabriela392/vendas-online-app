@@ -7,7 +7,9 @@ import { setCategoriesAction } from '.';
 
 export const useCategoryReducer = () => {
   const dispatch = useDispatch();
-  const { categories } = useAppSelector((state) => state.categoryReducer);
+  const { categories, categoriesLoaded } = useAppSelector(
+    (state) => state.categoryReducer,
+  );
 
   const setCategories = useCallback(
     (categories: CategoryType[]) => {
@@ -18,6 +20,7 @@ export const useCategoryReducer = () => {
 
   return {
     categories,
+    categoriesLoaded,
     setCategories,
   };
 };

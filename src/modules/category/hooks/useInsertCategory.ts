@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { URL_CATEGORY } from '../../../shared/constants/urls';
+import { URL_CATEGORY, URL_CATEGORY_ID } from '../../../shared/constants/urls';
 import { MethodsEnum } from '../../../shared/enums/methods.enum';
 import { useRequests } from '../../../shared/hooks/useRequests';
 import type { CategoryType } from '../../../shared/types/CategoryType';
 import { useCategoryReducer } from '../../../store/reducers/categoryReducer/useCategoryReducer';
 import { CategoryRoutesEnum } from '../routes';
 
-export const useInsertCategory = () => {
+export const useInsertCategory = (categoryId?: string) => {
   const [name, setName] = useState('');
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -16,7 +16,31 @@ export const useInsertCategory = () => {
   const { setCategories } = useCategoryReducer();
   const disabledButton = !name.trim();
 
-  const insertCategory = async () => {
+  useEffect(() => {
+    if (!categoryId) {
+      return;
+    }
+
+    let active = true;
+    const loadCategory = async () => {
+      const category = await request<CategoryType>(
+        URL_CATEGORY_ID(categoryId),
+        MethodsEnum.GET,
+      );
+
+      if (active && category) {
+        setName(category.name);
+      }
+    };
+
+    void loadCategory();
+
+    return () => {
+      active = false;
+    };
+  }, [categoryId, request]);
+
+  const saveCategory = async () => {
     const categoryName = name.trim();
     if (!categoryName || loading) {
       return;
@@ -24,13 +48,20 @@ export const useInsertCategory = () => {
 
     setLoading(true);
     try {
-      const createdCategory = await request<CategoryType>(
-        URL_CATEGORY,
-        MethodsEnum.POST,
-        undefined,
-        { name: categoryName },
-      );
-      if (!createdCategory) {
+      const savedCategory = categoryId
+        ? await request<CategoryType>(
+            URL_CATEGORY_ID(categoryId),
+            MethodsEnum.PUT,
+            undefined,
+            { name: categoryName },
+          )
+        : await request<CategoryType>(
+            URL_CATEGORY,
+            MethodsEnum.POST,
+            undefined,
+            { name: categoryName },
+          );
+      if (!savedCategory) {
         return;
       }
 
@@ -53,7 +84,7 @@ export const useInsertCategory = () => {
     name,
     disabledButton,
     handleOnChange,
-    insertCategory,
+    saveCategory,
     loading,
   };
 };

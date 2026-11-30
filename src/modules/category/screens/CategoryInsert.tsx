@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import Button from '../../../shared/components/buttons/button/Button';
 import Screen from '../../../shared/components/screen/Screen';
@@ -12,7 +12,9 @@ import { LimitedContainer } from '../../../shared/components/styles/limited.styl
 import Input from '../../../shared/components/inputs/input';
 
 const CategoryInsert = () => {
-  const { name, loading, handleOnChange, disabledButton, insertCategory } = useInsertCategory();
+  const { categoryId } = useParams<{ categoryId: string }>();
+  const { name, loading, handleOnChange, disabledButton, saveCategory } =
+    useInsertCategory(categoryId);
   const navigate = useNavigate();
 
   const handleOnClickCancel = () => {
@@ -30,7 +32,7 @@ const CategoryInsert = () => {
           navigateTo: CategoryRoutesEnum.CATEGORY,
         },
         {
-          name: 'INSERIR CATEGORIA',
+          name: categoryId ? 'EDITAR CATEGORIA' : 'INSERIR CATEGORIA',
         },
       ]}
     >
@@ -53,10 +55,10 @@ const CategoryInsert = () => {
               <Button
                 disabled={disabledButton}
                 loading={loading}
-                onClick={insertCategory}
+                onClick={saveCategory}
                 type="primary"
               >
-                Inserir categoria
+                {categoryId ? 'Salvar alterações' : 'Inserir categoria'}
               </Button>
             </LimitedContainer>
           </DisplayFlexJustifyRight>

@@ -1,26 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { URL_CATEGORY } from '../../../shared/constants/urls';
+import { URL_CATEGORY, URL_CATEGORY_ID } from '../../../shared/constants/urls';
 import { MethodsEnum } from '../../../shared/enums/methods.enum';
 import { useRequests } from '../../../shared/hooks/useRequests';
 import { useCategoryReducer } from '../../../store/reducers/categoryReducer/useCategoryReducer';
 import type { CategoryType } from '../../../shared/types/CategoryType';
 
 export const useCategory = () => {
-  const { categories, setCategories } = useCategoryReducer();
-  const currentCategories = categories ?? [];
+  const { categories, categoriesLoaded, setCategories } = useCategoryReducer();
+  const currentCategories = categories;
   const [searchTerm, setSearchTerm] = useState('');
   const { request } = useRequests();
 
   useEffect(() => {
-    if (!categories || categories.length === 0) {
-      void request<CategoryType[]>(URL_CATEGORY, MethodsEnum.GET, (data) => {
-        if (data && data.length > 0) {
-          setCategories(data);
-        }
-      });
+    if (!categoriesLoaded) {
+      void request<CategoryType[]>(
+        URL_CATEGORY,
+        MethodsEnum.GET,
+        setCategories,
+      );
     }
-  }, [categories, request, setCategories]);
+  }, [categoriesLoaded, request, setCategories]);
 
   const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
   const categoriesFiltered = currentCategories.filter((category) =>
@@ -31,8 +31,25 @@ export const useCategory = () => {
     setSearchTerm(value);
   };
 
+  const handleDeleteCategory = useCallback(
+    async (categoryId: number) => {
+      const deletedCategory = await request<unknown>(
+        URL_CATEGORY_ID(`${categoryId}`),
+        MethodsEnum.DELETE,
+      );
+
+      if (deletedCategory !== undefined) {
+        setCategories(
+          currentCategories.filter((category) => category.id !== categoryId),
+        );
+      }
+    },
+    [currentCategories, request, setCategories],
+  );
+
   return {
     categories: categoriesFiltered,
     handleOnChangeSearch,
+    handleDeleteCategory,
   };
 };
